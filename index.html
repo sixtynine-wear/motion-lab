@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>69 — Motion Lab</title>
+<meta name="description" content="Six web motion treatments for 69: text mask, scroll reveal, parallax, marquee, card state, page transition. Scroll and judge each one.">
+<style>
+:root{
+  --ink:#0a0a0a;
+  --ink-2:#131313;
+  --paper:#f3efe9;
+  --red:#b5121a;
+  --red-2:#e0232c;
+  --muted:#8c8681;
+  --line:rgba(243,239,233,.16);
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--paper);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--red);color:#fff}
+
+/* ---------- progress + grain ---------- */
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:0 50%;z-index:70;will-change:transform}
+#grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- header ---------- */
+.top{position:fixed;top:0;left:0;right:0;z-index:65;display:flex;align-items:center;justify-content:space-between;
+  padding:11px 16px;background:rgba(10,10,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(243,239,233,.1)}
+.top b{font-size:19px;letter-spacing:-.04em;line-height:1}
+.top .mid{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.top .rt{font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+
+/* ---------- shared type ---------- */
+.wrap{padding:0 18px}
+.tag{display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.tag .num{color:var(--red-2)}
+.tag .rule{flex:1;height:1px;background:var(--line)}
+.note{font-size:12px;line-height:1.45;color:var(--muted);max-width:34ch;margin-top:12px}
+section{position:relative}
+.pad{padding:64px 18px}
+
+/* ---------- masks ---------- */
+.mask .line{display:block;overflow:hidden;padding-bottom:.06em}
+.mask .line>span{display:block;transform:translate3d(0,112%,0);transition:transform .95s var(--ease)}
+.mask .line:nth-child(2)>span{transition-delay:.08s}
+.mask .line:nth-child(3)>span{transition-delay:.16s}
+.mask .line:nth-child(4)>span{transition-delay:.24s}
+.mask.is-in .line>span{transform:none}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:74px 0 22px}
+.hero .eyebrow{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);padding:0 18px}
+.display{font-size:clamp(58px,20vw,168px);line-height:.82;letter-spacing:-.055em;font-weight:700;text-transform:uppercase;padding:0 16px}
+.display em{font-style:normal;color:var(--red)}
+.hero .sub{display:flex;flex-direction:column;gap:16px;padding:0 18px}
+.hero .sub p{font-size:13px;line-height:1.5;color:#c9c3bd;max-width:30ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px}
+.chips a{font-size:9px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;
+  padding:8px 11px;color:#ded8d2;transition:border-color .3s,color .3s,background .3s}
+.chips a:active{background:var(--red);border-color:var(--red);color:#fff}
+.scrollcue{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);padding:0 18px}
+.scrollcue i{display:block;width:1px;height:26px;background:linear-gradient(to bottom,var(--red),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* ---------- 01 quote ---------- */
+.quote{font-size:clamp(40px,13.5vw,86px);line-height:.9;letter-spacing:-.045em;font-weight:700;text-transform:uppercase}
+.quote .dim{color:#4a4642}
+
+/* ---------- marquee ---------- */
+.band{margin:0;overflow:hidden;background:var(--red);color:#0a0a0a;border-top:1px solid #000;border-bottom:1px solid #000}
+.band.dark{background:transparent;color:transparent;-webkit-text-stroke:1px rgba(243,239,233,.55);border-color:var(--line)}
+.mq{display:flex;width:max-content;will-change:transform;animation:mq 26s linear infinite}
+.mq span{font-size:clamp(30px,9.5vw,72px);font-weight:700;letter-spacing:-.03em;text-transform:uppercase;padding:8px 16px 12px;white-space:nowrap}
+.mq span::after{content:"✦";font-size:.42em;vertical-align:middle;padding-left:16px;opacity:.7}
+.band.dark .mq{animation-duration:34s;animation-direction:reverse}
+@keyframes mq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* ---------- 02 image reveal ---------- */
+.frame{position:relative;overflow:hidden;background:#141414;aspect-ratio:4/5}
+.frame .art{position:absolute;inset:0;transform:scale(1.22);clip-path:inset(16% 11% 16% 11%);
+  transition:transform 1.5s var(--ease),clip-path 1.15s var(--ease)}
+.frame.is-in .art{transform:scale(1);clip-path:inset(0)}
+.art .bg{position:absolute;inset:0;
+  background:
+   radial-gradient(120% 80% at 78% 12%,rgba(224,35,44,.55),transparent 58%),
+   radial-gradient(90% 70% at 12% 88%,rgba(181,18,26,.5),transparent 62%),
+   linear-gradient(160deg,#1b1b1b,#070707 62%)}
+.art .lines{position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(243,239,233,.14) 0 1px,transparent 1px 13px);
+  mask-image:linear-gradient(to top,#000,transparent 78%)}
+.art .type{position:absolute;right:-.06em;bottom:-.16em;font-size:clamp(180px,58vw,300px);line-height:.8;font-weight:700;letter-spacing:-.08em;
+  color:transparent;-webkit-text-stroke:2px rgba(243,239,233,.85)}
+.art .tag2{position:absolute;left:14px;top:14px;font-size:9px;letter-spacing:.22em;text-transform:uppercase;line-height:1.7;color:#f3efe9}
+.art .tag2 b{display:block;font-size:13px;letter-spacing:.02em}
+.frame figcaption{display:flex;justify-content:space-between;gap:12px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:9px 2px 0}
+figure{margin:0}
+
+/* ---------- 03 parallax ---------- */
+.stage{position:relative;height:66vh;min-height:420px;overflow:hidden;background:
+  linear-gradient(180deg,#0a0a0a,#111 60%,#0a0a0a);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.layer{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+.layer.big69 .t{font-size:clamp(150px,58vw,300px);font-weight:700;letter-spacing:-.08em;line-height:.8;color:#202020;-webkit-text-stroke:1px rgba(181,18,26,.55)}
+.layer.ring .r{width:70vw;max-width:340px;aspect-ratio:1;border-radius:50%;border:1px solid rgba(181,18,26,.65);
+  background:radial-gradient(circle at 50% 50%,rgba(181,18,26,.28),transparent 68%)}
+.layer.words .w{font-size:clamp(34px,11vw,60px);font-weight:700;letter-spacing:-.04em;line-height:.92;text-transform:uppercase;text-align:center}
+.layer.words .w span{display:block;color:transparent;-webkit-text-stroke:1px rgba(243,239,233,.75)}
+.layer.words .w span:last-child{color:var(--paper);-webkit-text-stroke:0}
+.smeta{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;flex-direction:column;gap:4px;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:#6f6a66;pointer-events:none}
+.smeta b{color:var(--red-2);font-weight:400}
+
+/* ---------- 04 card ---------- */
+.card{position:relative;border:1px solid var(--line);background:#101010;overflow:hidden;
+  transition:transform .5s var(--ease),border-color .5s}
+.card .ctop{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:10px 12px}
+.card .cart{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0d0d0d}
+.card .cart .g{position:absolute;inset:0;transition:transform .8s var(--ease),filter .6s}
+.card .cart .g1{background:linear-gradient(135deg,#262626,#0b0b0b 72%)}
+.card .cart .streak{position:absolute;left:-30%;top:44%;width:160%;height:1px;background:rgba(243,239,233,.35);transform:rotate(-24deg);transition:transform .8s var(--ease)}
+.card.is-added .cart .streak{transform:rotate(-24deg) translateX(12px)}
+.card .cart .g2{background:linear-gradient(0deg,rgba(181,18,26,.9),rgba(181,18,26,0) 55%);opacity:.85}
+.card .cart .num{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(80px,26vw,130px);font-weight:700;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1.5px rgba(243,239,233,.5)}
+.card .cfoot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px}
+.card h3{font-size:15px;letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+.card .meta{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.card .add{position:relative;overflow:hidden;border:1px solid rgba(243,239,233,.5);padding:11px 16px;font-size:9px;
+  letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background .35s,color .35s,border-color .35s}
+.card .add span{display:block;transition:transform .35s var(--ease)}
+.card .add::after{content:"ADDED ✓";position:absolute;inset:0;display:grid;place-items:center;transform:translateY(110%);transition:transform .35s var(--ease)}
+.card.is-added .add{background:var(--red);border-color:var(--red);color:#fff}
+.card.is-added .add span{transform:translateY(-110%)}
+.card.is-added .add::after{transform:none}
+.card.is-added .cart .g1{transform:scale(1.07)}
+.card.is-added .cart .g2{opacity:1;transform:translateY(-4%)}
+.card.is-added{border-color:rgba(181,18,26,.6)}
+.card.pop{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.975)}70%{transform:scale(1.012)}100%{transform:scale(1)}}
+
+/* ---------- 05 cursor / tap ---------- */
+#cur{position:fixed;top:0;left:0;width:12px;height:12px;border-radius:50%;background:var(--red);z-index:80;pointer-events:none;
+  transform:translate3d(-50%,-50%,0);transition:width .28s var(--ease),height .28s var(--ease),background .28s,border .28s,opacity .3s;opacity:0}
+#cur.on{opacity:1}
+#cur.grow{width:62px;height:62px;background:transparent;border:1px solid var(--red-2)}
+.ripple{position:fixed;z-index:79;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid var(--red-2);
+  pointer-events:none;animation:rip .7s var(--ease) forwards}
+@keyframes rip{to{transform:scale(9);opacity:0}}
+.tapzone{display:grid;place-items:center;height:190px;border:1px solid var(--line);background:
+  repeating-linear-gradient(45deg,#0e0e0e 0 10px,#101010 10px 20px);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);text-align:center;padding:20px}
+
+/* ---------- 06 transition ---------- */
+.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;border:1px solid rgba(243,239,233,.35);
+  padding:18px 16px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;transition:background .35s,color .35s,border-color .35s}
+.cta:active{background:var(--red);border-color:var(--red);color:#fff}
+#wipe{position:fixed;inset:0;z-index:90;background:var(--red);transform:translate3d(0,101%,0);pointer-events:none;
+  transition:transform .72s cubic-bezier(.76,0,.24,1);display:grid;place-items:center}
+#wipe.cover{transform:translate3d(0,0,0)}
+#wipe.exit{transform:translate3d(0,-101%,0)}
+#wipe.reset{transition:none}
+#wipe b{font-size:clamp(30px,11vw,64px);font-weight:700;letter-spacing:-.05em;text-transform:uppercase;color:#0a0a0a}
+
+/* ---------- drop 02 ---------- */
+#drop2{background:var(--paper);color:#0a0a0a}
+#drop2 .tag{color:#6b6560}
+#drop2 .tag .rule{background:rgba(10,10,10,.16)}
+#drop2 .tag .num{color:var(--red)}
+#drop2 .h{font-size:clamp(48px,16vw,110px);line-height:.84;letter-spacing:-.05em;font-weight:700;text-transform:uppercase}
+#drop2 .h em{font-style:normal;color:var(--red)}
+#drop2 p{font-size:13px;line-height:1.5;color:#3a3532;max-width:30ch;margin-top:16px}
+#drop2 .back{margin-top:28px;border:1px solid rgba(10,10,10,.35);padding:14px 18px;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+#drop2 .back:active{background:#0a0a0a;color:var(--paper)}
+
+/* ---------- footer ---------- */
+footer{padding:48px 18px 34px;border-top:1px solid var(--line)}
+footer .fw{font-size:clamp(40px,14vw,90px);font-weight:700;letter-spacing:-.05em;line-height:.86;text-transform:uppercase}
+footer .small{font-size:11px;line-height:1.6;color:var(--muted);margin-top:18px;max-width:36ch}
+footer .small b{color:#c9c3bd;font-weight:400}
+
+.fade{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.fade.is-in{opacity:1;transform:none}
+
+@media (min-width:760px){
+  .wrap{max-width:720px;margin:0 auto}
+  .pad{padding:96px 0}
+  .hero .eyebrow,.display,.hero .sub,.chips,.scrollcue{padding-left:0;padding-right:0}
+  .hero{max-width:720px;margin:0 auto;padding-left:24px;padding-right:24px}
+  footer,section>.wrap{padding-left:24px;padding-right:24px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .mask .line>span{transform:none}
+  .fade{opacity:1;transform:none}
+  .mq{animation:none}
+  .frame .art{transform:none;clip-path:none}
+  #cur{display:none}
+  .scrollcue i{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="grain"></div>
+<div id="cur" aria-hidden="true"></div>
+
+<header class="top">
+  <b>69</b>
+  <span class="mid">Motion Lab</span>
+  <span class="rt">06 fx</span>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">Motion Lab / first pass</div>
+    <h1 class="display mask" id="heroMask">
+      <span class="line"><span>Make</span></span>
+      <span class="line"><span>it <em>move</em></span></span>
+    </h1>
+    <div class="sub">
+      <p>Six motion treatments, one page. Scroll and judge each one on your phone.</p>
+      <nav class="chips" aria-label="Effects">
+        <a href="#fx1">01 Mask</a>
+        <a href="#fx2">02 Marquee</a>
+        <a href="#fx3">03 Reveal</a>
+        <a href="#fx4">04 Drift</a>
+        <a href="#fx5">05 Card</a>
+        <a href="#fx6">06 Transition</a>
+      </nav>
+    </div>
+    <div class="scrollcue"><i></i> Scroll</div>
+  </section>
+
+  <!-- 01 TEXT MASK -->
+  <section class="pad" id="fx1">
+    <div class="wrap">
+      <div class="tag"><span class="num">01</span><span>Text mask</span><span class="rule"></span></div>
+      <h2 class="quote mask">
+        <span class="line"><span>Street.</span></span>
+        <span class="line"><span>Different.</span></span>
+        <span class="line"><span class="dim">Unlimited.</span></span>
+      </h2>
+      <p class="note">Each line slides up out of its own mask as it enters the screen.</p>
+    </div>
+  </section>
+
+  <!-- 02 MARQUEE -->
+  <section id="fx2">
+    <div class="wrap" style="padding-bottom:26px">
+      <div class="tag"><span class="num">02</span><span>Marquee</span><span class="rule"></span></div>
+    </div>
+    <div class="band">
+      <div class="mq" aria-hidden="true">
+        <span>69</span><span>Street</span><span>Different</span><span>Unlimited</span><span>Drop 01</span>
+        <span>69</span><span>Street</span><span>Different</span><span>Unlimited</span><span>Drop 01</span>
+      </div>
+    </div>
+    <div class="band dark" style="margin-top:10px">
+      <div class="mq" aria-hidden="true">
+        <span>Cairo</span><span>Local brand</span><span>Coming soon</span><span>69</span>
+        <span>Cairo</span><span>Local brand</span><span>Coming soon</span><span>69</span>
+      </div>
+    </div>
+    <div class="wrap" style="padding-top:22px"><p class="note">Two bands, opposite directions, endless. Use it for drops and announcements.</p></div>
+  </section>
+
+  <!-- 03 SCROLL IMAGE REVEAL -->
+  <section class="pad" id="fx3">
+    <div class="wrap">
+      <div class="tag"><span class="num">03</span><span>Scroll reveal</span><span class="rule"></span></div>
+      <figure class="frame fade">
+        <div class="art">
+          <div class="bg"></div>
+          <div class="lines"></div>
+          <div class="tag2"><b>Drop 01</b>Fur / Gabardine</div>
+          <div class="type">69</div>
+        </div>
+        <figcaption><span>Fig. 01</span><span>Placeholder art</span></figcaption>
+      </figure>
+      <p class="note">The panel opens from a frame and settles as it scrolls in. Your shoot photos drop straight into this slot.</p>
+    </div>
+  </section>
+
+  <!-- 04 PARALLAX -->
+  <section id="fx4">
+    <div class="wrap" style="padding:0 18px 26px">
+      <div class="tag"><span class="num">04</span><span>Parallax drift</span><span class="rule"></span></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="layer big69" data-speed="-0.1"><div class="t">69</div></div>
+      <div class="layer ring" data-speed="0.07"><div class="r"></div></div>
+      <div class="layer words" data-speed="0.17"><div class="w"><span>Street</span><span>Different</span><span>Unlimited</span></div></div>
+      <div class="smeta"><span><b>L1</b> type / -0.10</span><span><b>L2</b> ring / +0.07</span><span><b>L3</b> words / +0.17</span></div>
+    </div>
+    <div class="wrap" style="padding-top:22px"><p class="note">Three layers moving at three speeds while you scroll. Gives depth without video.</p></div>
+  </section>
+
+  <!-- 05 CARD STATE -->
+  <section class="pad" id="fx5">
+    <div class="wrap">
+      <div class="tag"><span class="num">05</span><span>Card state</span><span class="rule"></span></div>
+      <article class="card" id="card" data-hover tabindex="0" role="button" aria-pressed="false" aria-label="Add fur-trim pant to bag">
+        <div class="ctop"><span>Piece 01</span><span>Drop 01</span></div>
+        <div class="cart">
+          <div class="g g1"></div>
+          <div class="g g2"></div>
+          <div class="streak"></div>
+          <div class="num">01</div>
+        </div>
+        <div class="cfoot">
+          <div>
+            <h3>Fur-trim pant</h3>
+            <div class="meta">Gabardine / red fur</div>
+          </div>
+          <button class="add" type="button" aria-hidden="true"><span>Add</span></button>
+        </div>
+      </article>
+      <p class="note">Tap the card: the art zooms, the button fills, the label swaps. A small spring, not a bounce.</p>
+    </div>
+  </section>
+
+  <!-- 06 CURSOR + TAP -->
+  <section class="pad" id="fx6" style="padding-top:0">
+    <div class="wrap">
+      <div class="tag"><span class="num">06</span><span>Cursor / tap</span><span class="rule"></span></div>
+      <div class="tapzone" id="tapzone" data-hover>Tap anywhere here<br>(on desktop a red cursor follows you)</div>
+      <p class="note">Desktop gets a lagging red cursor that grows over anything clickable. Phone gets a tap ripple instead.</p>
+    </div>
+  </section>
+
+  <!-- 07 PAGE TRANSITION -->
+  <section class="pad" id="fx7" style="padding-top:0">
+    <div class="wrap">
+      <div class="tag"><span class="num">07</span><span>Page transition</span><span class="rule"></span></div>
+      <button class="cta" id="nextLook" type="button" data-hover>
+        <span>View drop 02</span><span>→</span>
+      </button>
+      <p class="note">A full-screen wipe takes you to the next look and back. No reload.</p>
+    </div>
+  </section>
+
+  <!-- DROP 02 -->
+  <section id="drop2" class="pad" hidden>
+    <div class="wrap">
+      <div class="tag"><span class="num">02</span><span>Drop 02</span><span class="rule"></span></div>
+      <h2 class="h mask is-in"><span class="line"><span>Next</span></span><span class="line"><span>look <em>loading</em></span></span></h2>
+      <p>This is the second view. The red wipe is the transition: it covers, swaps the page, and clears.</p>
+      <button class="back" id="backLook" type="button" data-hover>← Back to drop 01</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fw">69</div>
+    <p class="small">Motion lab, first pass. Art is placeholder, your shoot photos drop straight in. Everything respects your phone's reduce-motion setting.</p>
+  </footer>
+</main>
+
+<div id="wipe" aria-hidden="true"><b>Drop 02</b></div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* reveals */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  },{threshold:0.15,rootMargin:'0px 0px -8% 0px'});
+  var revealables = Array.prototype.slice.call(document.querySelectorAll('.mask,.fade'));
+  if('IntersectionObserver' in window){ revealables.forEach(function(el){ io.observe(el); }); }
+  else { revealables.forEach(function(el){ el.classList.add('is-in'); }); }
+  window.addEventListener('load', function(){
+    revealables.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight * 0.92 && r.bottom > 0) el.classList.add('is-in');
+    });
+  });
+
+  /* hero mask on load */
+  requestAnimationFrame(function(){
+    var h = document.getElementById('heroMask');
+    if(h) h.classList.add('is-in');
+  });
+
+  /* progress bar + parallax */
+  var bar = document.getElementById('bar');
+  var stage = document.getElementById('stage');
+  var layers = stage ? Array.prototype.slice.call(stage.querySelectorAll('.layer')) : [];
+  var ticking = false;
+
+  function onScroll(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
+
+      if(!reduce && layers.length){
+        var r = stage.getBoundingClientRect();
+        var mid = r.top + r.height / 2 - window.innerHeight / 2;
+        layers.forEach(function(l){
+          var s = parseFloat(l.getAttribute('data-speed')) || 0;
+          l.style.transform = 'translate3d(0,' + (-mid * s).toFixed(1) + 'px,0)';
+        });
+      }
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* card tap */
+  var card = document.getElementById('card');
+  if(card){
+    var toggle = function(){
+      card.classList.toggle('is-added');
+      var on = card.classList.contains('is-added');
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      card.classList.remove('pop');
+      void card.offsetWidth;
+      if(on && !reduce) card.classList.add('pop');
+    };
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+  }
+
+  /* cursor */
+  if(fine && !reduce){
+    var cur = document.getElementById('cur');
+    var tx = window.innerWidth/2, ty = window.innerHeight/2, cx = tx, cy = ty, shown = false;
+    window.addEventListener('mousemove', function(e){
+      tx = e.clientX; ty = e.clientY;
+      if(!shown){ cur.classList.add('on'); shown = true; }
+      var t = e.target;
+      if(t && t.closest && t.closest('[data-hover],a,button')) cur.classList.add('grow');
+      else cur.classList.remove('grow');
+    }, {passive:true});
+    (function loop(){
+      cx += (tx - cx) * 0.16;
+      cy += (ty - cy) * 0.16;
+      cur.style.left = cx + 'px';
+      cur.style.top = cy + 'px';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* tap ripple */
+  document.addEventListener('pointerdown', function(e){
+    if(e.pointerType === 'mouse' && fine) return;
+    if(reduce) return;
+    var d = document.createElement('div');
+    d.className = 'ripple';
+    d.style.left = e.clientX + 'px';
+    d.style.top = e.clientY + 'px';
+    document.body.appendChild(d);
+    setTimeout(function(){ d.remove(); }, 750);
+  }, {passive:true});
+
+  /* page transition */
+  var wipe = document.getElementById('wipe');
+  var drop2 = document.getElementById('drop2');
+  var next = document.getElementById('nextLook');
+  var back = document.getElementById('backLook');
+  var busy = false;
+
+  function transition(swap){
+    if(busy) return;
+    busy = true;
+    wipe.classList.remove('reset','exit');
+    wipe.classList.add('cover');
+    setTimeout(function(){
+      swap();
+      wipe.classList.remove('cover');
+      wipe.classList.add('exit');
+      setTimeout(function(){
+        wipe.classList.add('reset');
+        wipe.classList.remove('exit');
+        busy = false;
+      }, 780);
+    }, 740);
+  }
+
+  if(next) next.addEventListener('click', function(){
+    transition(function(){
+      drop2.hidden = false;
+      window.scrollTo(0, drop2.offsetTop);
+    });
+  });
+
+  if(back) back.addEventListener('click', function(){
+    transition(function(){
+      drop2.hidden = true;
+      window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+</body>
+</html>
