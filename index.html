@@ -139,10 +139,10 @@ figure{margin:0}
 .card .meta{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:5px}
 .card .add{position:relative;overflow:hidden;border:1px solid rgba(243,239,233,.5);padding:11px 16px;font-size:9px;
   letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background .35s,color .35s,border-color .35s}
-.card .add span{display:block;transition:transform .35s var(--ease)}
-.card .add::after{content:"ADDED ✓";position:absolute;inset:0;display:grid;place-items:center;transform:translateY(110%);transition:transform .35s var(--ease)}
+.card .add span{display:block;line-height:1;transition:transform .35s var(--ease)}
+.card .add::after{content:"ADDED ✓";position:absolute;inset:0;display:grid;place-items:center;line-height:1;transform:translateY(220%);transition:transform .35s var(--ease)}
 .card.is-added .add{background:var(--red);border-color:var(--red);color:#fff}
-.card.is-added .add span{transform:translateY(-110%)}
+.card.is-added .add span{transform:translateY(-220%)}
 .card.is-added .add::after{transform:none}
 .card.is-added .cart .g1{transform:scale(1.07)}
 .card.is-added .cart .g2{opacity:1;transform:translateY(-4%)}
@@ -502,7 +502,7 @@ footer .small b{color:#c9c3bd;font-weight:400}
   if(next) next.addEventListener('click', function(){
     transition(function(){
       drop2.hidden = false;
-      window.scrollTo(0, drop2.offsetTop);
+      requestAnimationFrame(function(){ window.scrollTo(0, drop2.offsetTop); });
     });
   });
 
